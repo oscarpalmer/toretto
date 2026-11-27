@@ -35,6 +35,8 @@ export const STYLE_DIRECTION_RTL = 'rtl';
 
 export const STYLE_PROPERTY_DIRECTION = 'direction';
 
+export const STYLE_SIZE_EXPRESSION: RegExp = /^\s*[+-]?(?:\d*\.)?\d+(?:px)?\s*$/;
+
 export const STYLE_SYMBOL: unique symbol = Symbol(STYLE_ATTRIBUTE);
 
 // #endregion

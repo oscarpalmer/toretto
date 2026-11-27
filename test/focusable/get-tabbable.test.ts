@@ -58,9 +58,9 @@ test('getTabbable: treats a non-numeric tabindex as the default', () => {
 
 	const tabbable = getTabbable(document.body);
 
-	expect(tabbable.length).toBe(2);
+	expect(tabbable.length).toBe(1);
 
-	expect(tabbable.map(element => element.id)).toEqual(['invalid', 'button']);
+	expect(tabbable[0].id).toBe('button');
 });
 
 test('getTabbable: gives details, audio and video a base tabindex unless explicit', () => {

@@ -10,6 +10,7 @@ import {
 	STYLE_DIRECTION_LTR,
 	STYLE_DIRECTION_RTL,
 	STYLE_PROPERTY_DIRECTION,
+	STYLE_SIZE_EXPRESSION,
 	STYLE_SYMBOL,
 } from './models/style.model';
 
@@ -31,6 +32,26 @@ StyleToggler.prototype.set = setStyleTogglerValues;
 // #endregion
 
 // #region Functions
+
+/**
+ * Get the pixel size from an unknown value
+ *
+ * _Handles finite numbers and unitless/pixel strings, e.g., `123`, `'123'`, and `'123px'`_
+ *
+ * @param value Original value
+ * @returns Pixel size as a number, or `NaN` if the value is unable to be converted
+ */
+export function getPixelSize(value: unknown): number {
+	let asNumber = Number.NaN;
+
+	if (typeof value === 'number') {
+		asNumber = value;
+	} else if (typeof value === 'string' && STYLE_SIZE_EXPRESSION.test(value)) {
+		asNumber = Number.parseFloat(value);
+	}
+
+	return Number.isFinite(asNumber) ? asNumber : Number.NaN;
+}
 
 /**
  * Get a style from an element

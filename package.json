@@ -1,6 +1,6 @@
 {
 	"name": "@oscarpalmer/toretto",
-	"version": "0.59.1",
+	"version": "0.60.0",
 	"description": "A collection of badass DOM utilities.",
 	"keywords": [
 		"aria",
@@ -94,21 +94,14 @@
 		"test:leak": "npx vp test run --detect-async-leaks --coverage"
 	},
 	"dependencies": {
-		"@oscarpalmer/atoms": "^0.224"
+		"@oscarpalmer/atoms": "^0.230"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6",
-		"@vitest/coverage-istanbul": "^5",
+		"@vitest/coverage-istanbul": "5.1.0",
 		"jsdom": "^31",
 		"tsdown": "^0.23",
 		"typescript": "^7",
-		"vite-plus": "^1.6"
-	},
-	"devEngines": {
-		"packageManager": {
-			"name": "npm",
-			"version": "12.2.2",
-			"onFail": "download"
-		}
+		"vite-plus": "^1.7"
 	}
 }

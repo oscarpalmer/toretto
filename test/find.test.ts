@@ -84,6 +84,8 @@ test('getElementUnderPointer', () => {
 
 	hidden.style.visibility = 'hidden';
 
+	document.body.append(hidden);
+
 	const stub = (...elements: Element[]) =>
 		vi
 			.spyOn(document, 'querySelectorAll')
@@ -119,6 +121,8 @@ test('getElementUnderPointer', () => {
 	stub(ignored, hidden);
 
 	expect(Find.getElementUnderPointer()).toBe(null);
+
+	hidden.remove();
 });
 
 test('getDistance', () => {

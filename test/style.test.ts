@@ -1,9 +1,40 @@
 import {expect, test} from 'vite-plus/test';
 import * as Style from '../src/style';
+import {pixelSizeInvalid, pixelSizeValid} from './.fixtures/style.fixture';
+
+test('getPixelSize', () => {
+	const invalidLength = pixelSizeInvalid.length;
+
+	for (let index = 0; index < invalidLength; index += 1) {
+		const input = pixelSizeInvalid[index];
+
+		expect(Style.getPixelSize(input), `invalid: ${String(input)}`).toBeNaN();
+	}
+
+	const validLength = pixelSizeValid.length;
+
+	for (let index = 0; index < validLength; index += 1) {
+		const {expected, input} = pixelSizeValid[index];
+
+		expect(Style.getPixelSize(input), `valid: ${String(input)}`).toBe(expected);
+	}
+
+	const div = document.createElement('div');
+
+	document.body.append(div);
+
+	div.style.width = '10px';
+
+	expect(Style.getPixelSize(Style.getStyle(div, 'width', true))).toBe(10);
+
+	div.remove();
+});
 
 test('getStyle(s) & setStyle(s)', () =>
 	new Promise<void>(done => {
 		const div = document.createElement('div');
+
+		document.body.append(div);
 
 		div.style.display = 'none';
 
@@ -78,15 +109,16 @@ test('getStyle(s) & setStyle(s)', () =>
 
 			expect(div.hasAttribute('style')).toBe(false);
 
+			div.remove();
+
 			done();
 		}, 250);
 	}));
 
 test('getTextDirection', () => {
-	const fragment = document.createDocumentFragment();
 	const parent = document.createElement('div');
 
-	fragment.appendChild(parent);
+	document.body.append(parent);
 
 	parent.id = 'parent';
 
@@ -96,10 +128,10 @@ test('getTextDirection', () => {
 	</div>
 </div>`;
 
-	const parentElement = fragment.getElementById('parent');
-	const outerElement = fragment.getElementById('outer');
-	const innerElement = fragment.getElementById('inner');
-	const textElement = fragment.getElementById('text');
+	const parentElement = document.getElementById('parent');
+	const outerElement = document.getElementById('outer');
+	const innerElement = document.getElementById('inner');
+	const textElement = document.getElementById('text');
 	const textNode = textElement?.firstChild;
 
 	if (
@@ -130,10 +162,14 @@ test('getTextDirection', () => {
 	parentElement.ownerDocument.documentElement.style.direction = 'ltr';
 
 	expect(Style.getTextDirection()).toBe('ltr');
+
+	parent.remove();
 });
 
 test('toggleStyles', () => {
 	const div = document.createElement('div');
+
+	document.body.append(div);
 
 	const toggler = Style.toggleStyles(div, {
 		color: 'red',
@@ -164,4 +200,6 @@ test('toggleStyles', () => {
 		backgroundColor: '',
 		position: '',
 	});
+
+	div.remove();
 });
