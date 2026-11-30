@@ -188,13 +188,19 @@ export function getDistance(origin: Element, target: Element): number {
 		return -1;
 	}
 
-	const children = [...parentElement.children];
-	const other = children.find(child => child.contains(target)) as Element;
+	let other = target;
+
+	while (other.parentElement !== parentElement) {
+		other = other.parentElement as Element;
+	}
 
 	return (
 		getLevels(origin, branch) +
 		getLevels(target, other) +
-		Math.abs(children.indexOf(branch) - children.indexOf(other))
+		Math.abs(
+			Array.prototype.indexOf.call(parentElement.children, branch) -
+				Array.prototype.indexOf.call(parentElement.children, other),
+		)
 	);
 }
 

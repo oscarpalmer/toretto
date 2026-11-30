@@ -56,8 +56,12 @@ export function addDelegatedListener(
 function delegatedEventHandler(this: boolean, event: Event): void {
 	const store = this ? EVENT_STORE_PASSIVE : EVENT_STORE_ACTIVE;
 
-	const items = event.composedPath();
+	const items = event.composedPath() as EventTargetWithListeners[];
 	const {length} = items;
+
+	if (!items.some(item => item[TORETTO_SYMBOL]?.[store].has(event.type))) {
+		return;
+	}
 
 	let cancelled = false;
 	let target = items[0];

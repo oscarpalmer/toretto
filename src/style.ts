@@ -111,6 +111,9 @@ export function getStyles(element: Element, first?: boolean | string[], second?:
 		return first === true ? getComputedStyle(element) : (element as HTMLElement).style;
 	}
 
+	const shouldCompute = second === true;
+	const computed = shouldCompute ? getComputedStyle(element) : undefined;
+
 	const {length} = first;
 
 	const styles = {} as Record<string, string | undefined>;
@@ -119,7 +122,7 @@ export function getStyles(element: Element, first?: boolean | string[], second?:
 		const name = first[index];
 
 		if (typeof name === 'string') {
-			styles[name] = getStyleValue(element, name, second === true) as never;
+			styles[name] = getStyleValue(element, name, shouldCompute, computed) as never;
 		}
 	}
 

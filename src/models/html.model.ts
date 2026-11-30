@@ -17,8 +17,8 @@ export type Tagged = {
 
 // #region Variables
 
-export const HTML_COMMENT_HARMFUL: RegExp = /<[/\w]/g;
+export const HTML_COMMENT_HARMFUL: RegExp = /<[/\w]/;
 
-export const HTML_REMOVE_SELECTOR = 'script, toretto-temporary';
+export const HTML_REMOVE_SELECTORS: Set<string> = new Set(['script', 'toretto-temporary']);
 
 // #endregion

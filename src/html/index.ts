@@ -13,7 +13,7 @@ function clearHtmlTemplates(): void {
 	templates.clear();
 }
 
-function createHtml(value: string | HTMLTemplateElement): string {
+function createHtml(value: string | HTMLTemplateElement): HTMLBodyElement {
 	const body = getParser()
 		.parseFromString(getHtml(value), PARSE_TYPE_HTML)
 		.documentElement.querySelector(TAG_BODY) as HTMLBodyElement;
@@ -22,7 +22,7 @@ function createHtml(value: string | HTMLTemplateElement): string {
 
 	sanitizeNodes([body]);
 
-	return body.innerHTML;
+	return body;
 }
 
 function createTemplate(
@@ -31,7 +31,7 @@ function createTemplate(
 ): HTMLTemplateElement {
 	const template = document.createElement(TAG_TEMPLATE);
 
-	template.innerHTML = createHtml(value);
+	template.content.append(...createHtml(value).childNodes);
 
 	if (typeof value === 'string' && options.cache) {
 		templates.set(value, template);

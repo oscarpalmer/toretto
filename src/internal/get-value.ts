@@ -12,8 +12,7 @@ export function getBoolean(value: unknown, defaultValue?: boolean): boolean {
 
 export function getAttributeValue(element: Element, name: string, parseValue: boolean): unknown {
 	const normalized = kebabCase(name);
-	const attribute = element.attributes[normalized as keyof NamedNodeMap];
-	const value = attribute instanceof Attr ? attribute.value : undefined;
+	const value = element.getAttribute(normalized) ?? undefined;
 
 	const isString = typeof value === 'string';
 
@@ -32,6 +31,7 @@ export function getStyleValue(
 	element: Element,
 	property: string,
 	computed: boolean,
+	styles?: CSSStyleDeclaration,
 ): string | undefined {
 	if (property.startsWith(CSS_VARIABLE_PREFIX)) {
 		return (element as HTMLElement).style.getPropertyValue(property);
@@ -40,7 +40,7 @@ export function getStyleValue(
 	const name = camelCase(property);
 
 	return computed
-		? getComputedStyle(element)[name as never]
+		? (styles ?? getComputedStyle(element))[name as never]
 		: (element as HTMLElement).style[name as never];
 }
 

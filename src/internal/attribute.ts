@@ -107,7 +107,7 @@ export function isAttribute(value: unknown): value is Attr | Attribute {
 	);
 }
 
-export function _isBadAttribute(first: unknown, second: unknown, decode: boolean): boolean {
+export function isAttributeBad(first: unknown, second: unknown, decode: boolean): boolean {
 	return handleAttribute(badAttributeHandler, decode, first, second);
 }
 
@@ -120,7 +120,7 @@ export function _isBooleanAttribute(first: unknown, decode: boolean): boolean {
 	);
 }
 
-export function _isInvalidBooleanAttribute(
+export function isAttributeInvalidBoolean(
 	first: unknown,
 	second: unknown,
 	decode: boolean,

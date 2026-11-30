@@ -70,18 +70,17 @@ function findElementOrElements(
 function findElementOrElementsForSelector(
 	selector: string,
 	contexts: Array<Document | Element>,
-	callback: 'querySelector' | 'querySelectorAll',
+	callback: typeof FIND_QUERY_SELECTOR_SINGLE | typeof FIND_QUERY_SELECTOR_ALL,
 	single: boolean,
 ): FindResult {
-	const {length} = contexts;
+	const contextsLength = contexts.length;
 
 	const result: Element[] = [];
 
-	for (let index = 0; index < length; index += 1) {
-		const value = (contexts[index][callback] as (selector: string) => Node | null)(selector) as
-			| Element
-			| Element[]
-			| null;
+	for (let contextIndex = 0; contextIndex < contextsLength; contextIndex += 1) {
+		const value = (contexts[contextIndex][callback] as (selector: string) => Node | Node[] | null)(
+			selector,
+		) as Element | Element[] | null;
 
 		if (single) {
 			if (value == null) {
@@ -91,10 +90,15 @@ function findElementOrElementsForSelector(
 			return value;
 		}
 
-		result.push(...Array.from(value as Element[]));
+		const elements = value as Element[];
+		const elementsLength = elements.length;
+
+		for (let elementIndex = 0; elementIndex < elementsLength; elementIndex += 1) {
+			result.push(elements[elementIndex]);
+		}
 	}
 
-	return single ? null : result.filter((value, index, array) => array.indexOf(value) === index);
+	return single ? null : [...new Set(result)];
 }
 
 function findElementOrElementsFromNodes(
@@ -102,7 +106,7 @@ function findElementOrElementsFromNodes(
 	context: unknown,
 	contexts: Array<Document | Element>,
 ): Element | Element[] | null {
-	const result: Element[] = [];
+	const result = new Set<Element>();
 
 	const nodes = array.filter(node => node instanceof Node);
 	const {length} = nodes;
@@ -123,13 +127,13 @@ function findElementOrElementsFromNodes(
 			(context == null ||
 				contexts.length === 0 ||
 				contexts.some(ctx => ctx === element || ctx.contains(element))) &&
-			!result.includes(element)
+			!result.has(element)
 		) {
-			result.push(element);
+			result.add(element);
 		}
 	}
 
-	return result;
+	return [...result];
 }
 
 /**
@@ -225,9 +229,7 @@ export function getElementUnderPointer(skipIgnore?: boolean): Element | null {
 	const elements = [...document.querySelectorAll(FIND_SUFFIX_HOVER)];
 	const {length} = elements;
 
-	const returned: Element[] = [];
-
-	for (let index = 0; index < length; index += 1) {
+	for (let index = length - 1; index >= 0; index -= 1) {
 		const element = elements[index];
 
 		if (element.tagName === FIND_TAG_HEAD) {
@@ -240,11 +242,11 @@ export function getElementUnderPointer(skipIgnore?: boolean): Element | null {
 			skipIgnore === true ||
 			(style.pointerEvents !== FIND_STYLE_NONE && style.visibility !== FIND_STYLE_HIDDEN)
 		) {
-			returned.push(element);
+			return element;
 		}
 	}
 
-	return returned.at(-1) ?? null;
+	return null;
 }
 
 function isContext(value: unknown): boolean {

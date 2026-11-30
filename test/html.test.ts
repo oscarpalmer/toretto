@@ -36,6 +36,35 @@ test('cases', () => {
 	html.clear();
 });
 
+test('clobbered', () => {
+	// jsdom does not let form controls override form properties, so we fake it
+	const properties = [
+		'attributes',
+		'hasChildNodes',
+		'insertBefore',
+		'namespaceURI',
+		'nodeName',
+		'removeAttribute',
+		'removeChild',
+		'setAttribute',
+		'textContent',
+	];
+
+	const {length} = properties;
+
+	for (let index = 0; index < length; index += 1) {
+		const parent = document.createElement('div');
+		const form = document.createElement('form');
+
+		parent.append(form);
+
+		Object.defineProperty(form, properties[index], {value: null});
+
+		expect(sanitize(form)).toEqual([]);
+		expect(parent.childNodes.length).toBe(0);
+	}
+});
+
 test('tagged', () => {
 	document.body.append(
 		createElement('img', {

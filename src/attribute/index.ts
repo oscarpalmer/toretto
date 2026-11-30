@@ -1,7 +1,7 @@
 import {
-	_isBadAttribute,
+	isAttributeBad,
 	_isBooleanAttribute,
-	_isInvalidBooleanAttribute,
+	isAttributeInvalidBoolean,
 } from '../internal/attribute';
 import type {Attribute} from '../models';
 
@@ -25,7 +25,7 @@ export function isBadAttribute(attribute: Attr | Attribute): boolean;
 export function isBadAttribute(name: string, value: string): boolean;
 
 export function isBadAttribute(first: unknown, second?: unknown): boolean {
-	return _isBadAttribute(first, second, true);
+	return isAttributeBad(first, second, true);
 }
 
 /**
@@ -70,7 +70,7 @@ export function isInvalidBooleanAttribute(attribute: Attr | Attribute): boolean;
 export function isInvalidBooleanAttribute(name: string, value: string): boolean;
 
 export function isInvalidBooleanAttribute(first: unknown, second?: unknown): boolean {
-	return _isInvalidBooleanAttribute(first, second, true);
+	return isAttributeInvalidBoolean(first, second, true);
 }
 
 // #endregion

@@ -106,7 +106,7 @@ function getValidElements(
 		if (item.tabIndex === FOCUSABLE_TABINDEX_BASE) {
 			zeroed.push(item.element);
 		} else {
-			indiced[item.tabIndex] = [...(indiced[item.tabIndex] ?? []), item.element];
+			(indiced[item.tabIndex] ??= []).push(item.element);
 		}
 	}
 

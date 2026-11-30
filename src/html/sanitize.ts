@@ -1,34 +1,17 @@
 import {setAttribute} from '../attribute/set.attribute';
-import {_isBadAttribute, _isInvalidBooleanAttribute} from '../internal/attribute';
-import {HTML_COMMENT_HARMFUL, HTML_REMOVE_SELECTOR} from '../models/html.model';
+import {isAttributeBad, isAttributeInvalidBoolean} from '../internal/attribute';
+import {HTML_COMMENT_HARMFUL, HTML_REMOVE_SELECTORS} from '../models/html.model';
 
 // #region Functions
 
-function handleElement(element: Element): void {
-	const removable = [...element.querySelectorAll(HTML_REMOVE_SELECTOR)];
-	const {length} = removable;
+function handleElement(element: Element): boolean {
+	const remove = HTML_REMOVE_SELECTORS.has(element.localName);
 
-	for (let index = 0; index < length; index += 1) {
-		removable[index].remove();
+	if (!remove) {
+		sanitizeAttributes(element, [...element.attributes]);
 	}
 
-	sanitizeAttributes(element, [...element.attributes]);
-}
-
-function handleNode(node: Node): boolean {
-	if (node.nodeType === Node.ELEMENT_NODE) {
-		handleElement(node as Element);
-
-		return false;
-	}
-
-	if (node.nodeType === Node.COMMENT_NODE) {
-		return HTML_COMMENT_HARMFUL.test((node as Comment).data);
-	}
-
-	return (
-		node.nodeType === Node.DOCUMENT_TYPE_NODE || node.nodeType === Node.PROCESSING_INSTRUCTION_NODE
-	);
+	return remove;
 }
 
 /**
@@ -57,9 +40,9 @@ export function sanitizeAttributes(element: Element, attributes: Attr[]): void {
 	for (let index = 0; index < length; index += 1) {
 		const {name, value} = attributes[index];
 
-		if (_isBadAttribute(name, value, false)) {
+		if (isAttributeBad(name, value, false)) {
 			element.removeAttribute(name);
-		} else if (_isInvalidBooleanAttribute(name, value, false)) {
+		} else if (isAttributeInvalidBoolean(name, value, false)) {
 			setAttribute(element, name, true);
 		}
 	}
@@ -68,12 +51,32 @@ export function sanitizeAttributes(element: Element, attributes: Attr[]): void {
 export function sanitizeNodes(nodes: Node[] | NodeList): Node[] {
 	const actual: Node[] = [];
 
-	let {length} = nodes;
+	const {length} = nodes;
 
 	for (let index = 0; index < length; index += 1) {
 		const node = nodes[index];
 
-		const remove = isClobbered(node) || handleNode(node);
+		let remove = isClobbered(node);
+
+		if (!remove) {
+			switch (node.nodeType) {
+				case Node.ELEMENT_NODE:
+					remove = handleElement(node as Element);
+					break;
+
+				case Node.COMMENT_NODE:
+					remove = HTML_COMMENT_HARMFUL.test((node as Comment).data);
+					break;
+
+				case Node.DOCUMENT_TYPE_NODE:
+				case Node.PROCESSING_INSTRUCTION_NODE:
+					remove = true;
+					break;
+
+				default:
+					break;
+			}
+		}
 
 		if (remove) {
 			node.parentNode?.removeChild(node);
@@ -82,7 +85,7 @@ export function sanitizeNodes(nodes: Node[] | NodeList): Node[] {
 		}
 
 		if (node.hasChildNodes()) {
-			sanitizeNodes(node.childNodes);
+			sanitizeNodes([...node.childNodes]);
 		}
 
 		actual.push(node);

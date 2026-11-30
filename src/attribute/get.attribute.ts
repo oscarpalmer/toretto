@@ -1,4 +1,3 @@
-import {kebabCase} from '@oscarpalmer/atoms/string/case';
 import {getAttributeValue} from '../internal/get-value';
 import type {ParsedAttributes, UnparsedAttributes} from '../models/attribute.model';
 import type {AriaBooleanAttribute} from '../models/index';
@@ -51,7 +50,7 @@ export function getAttribute(element: Element, name: string): string | undefined
 
 export function getAttribute(element: Element, name: string, parse?: boolean): unknown {
 	return element instanceof Element && typeof name === 'string'
-		? getAttributeValue(element, kebabCase(name), parse !== false)
+		? getAttributeValue(element, name, parse !== false)
 		: undefined;
 }
 
@@ -129,7 +128,7 @@ export function getAttributes<Key extends string>(
 		const name = names[index];
 
 		if (typeof name === 'string') {
-			attributes[name] = getAttributeValue(element, kebabCase(name), parse);
+			attributes[name] = getAttributeValue(element, name, parse);
 		}
 	}
 
